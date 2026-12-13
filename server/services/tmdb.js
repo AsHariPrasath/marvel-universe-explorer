@@ -48,10 +48,17 @@ const norm = (s = '') =>
  * (or original title) AND the same year (±1 for regional release differences).
  * Returns null rather than guessing, so a wrong poster is never attached.
  */
+// TMDB often prefixes "Marvel's" and writes "Fantastic 4"; neither changes which title it is.
+const titleKey = (s) =>
+  norm(s)
+    .replace(/^marvel s (studios s? )?/, '')
+    .replace(/^marvel studios /, '')
+    .replace(/\bfour\b/g, '4');
+
 export function pickMatch(results, { title, year, isTv }) {
-  const want = norm(title);
+  const want = titleKey(title);
   const yearOf = (r) => Number((isTv ? r.first_air_date : r.release_date)?.slice(0, 4));
-  const titles = (r) => [r.title, r.name, r.original_title, r.original_name].filter(Boolean).map(norm);
+  const titles = (r) => [r.title, r.name, r.original_title, r.original_name].filter(Boolean).map(titleKey);
   const candidates = results.filter((r) => r.poster_path && titles(r).includes(want));
   if (!year) return candidates.length === 1 ? candidates[0] : null;
   return candidates.find((r) => yearOf(r) === Number(year)) ?? candidates.find((r) => Math.abs(yearOf(r) - Number(year)) <= 1) ?? null;

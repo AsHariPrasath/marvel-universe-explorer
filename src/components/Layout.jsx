@@ -132,7 +132,7 @@ export default function Layout() {
         <footer className="px-4 md:px-8 pb-24 md:pb-8 text-xs text-ink-500 max-w-[1400px] space-y-1">
           <p>Universe Explorer is an unofficial, non-commercial fan guide. It is not affiliated with, endorsed by or sponsored by Marvel, Disney, Sony or 20th Century Studios. Character and title names belong to their owners.</p>
           <p>
-            Summaries are original. Posters come from TMDB where available. This product uses the TMDB API but is not endorsed or certified by TMDB. Artwork marked “Illustration” is generated and is not an official image. See each page’s Sources tab for where facts come from, and the <Link to="/coverage" className="underline">coverage page</Link> for what is still missing.
+            Summaries are original. Posters and actor photos come from TMDB where available; a character’s photo is of the actor who plays them. This product uses the TMDB API but is not endorsed or certified by TMDB. Artwork marked “Illustration” is generated and is not an official image. See each page’s Sources tab for where facts come from, and the <Link to="/coverage" className="underline">coverage page</Link> for what is still missing.
           </p>
         </footer>
       </div>

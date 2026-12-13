@@ -29,6 +29,13 @@ describe('TMDB poster matching', () => {
     expect(pickMatch([movie(7, 'Eternals', '2021-11-03', null)], { title: 'Eternals', year: '2021' })).toBeNull();
   });
 
+  it('ignores a "Marvel\'s" prefix and Four/4, but still needs the year', () => {
+    const r = [{ id: 1, name: 'Daredevil: Born Again', first_air_date: '2025-03-04', poster_path: '/a.jpg' }, { id: 2, name: "Marvel's Daredevil", first_air_date: '2015-04-10', poster_path: '/b.jpg' }];
+    expect(pickMatch(r, { title: 'Daredevil', year: '2015', isTv: true })?.id).toBe(2);
+    expect(pickMatch([movie(3, 'The Fantastic 4: First Steps', '2025-07-23')], { title: 'The Fantastic Four: First Steps', year: '2025' })?.id).toBe(3);
+    expect(pickMatch([movie(4, 'Fantastic Four', '2005-07-08')], { title: 'Fantastic Four', year: '2015' })).toBeNull();
+  });
+
   it('matches series by name and first air date', () => {
     const r = [{ id: 8, name: 'Loki', first_air_date: '2021-06-09', poster_path: '/l.jpg' }];
     expect(pickMatch(r, { title: 'Loki', year: '2021', isTv: true })?.id).toBe(8);
