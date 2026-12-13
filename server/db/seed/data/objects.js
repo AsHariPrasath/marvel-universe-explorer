@@ -1,0 +1,216 @@
+// Objects & artifacts with possession histories.
+// own: [holderEntityId | null, holderLabel, productionId, locationId | null, storyPeriod, how, branch?, confidence?]
+// branch: null = main timeline; otherwise names the alternate branch (e.g. 'Time heist 2012').
+
+const O = (id, name, cont, x) => ({ id, name, cont, ...x });
+const DESTROYED = (prod = 'mov-endgame') => [null, 'Destroyed by Thanos ("reduced to atoms")', prod, 'loc-the-garden', '2018', 'Thanos uses the Stones to destroy the Stones, 23 days after the Snap.'];
+
+export const objects = [
+  // ---------------- Infinity Stones ----------------
+  O('obj-space-stone', 'Space Stone', 'mcu', {
+    category: 'Infinity Stone', form: 'A blue Stone, usually seen inside the Tesseract cube', color: '#3b82f6', featured: 1,
+    origin: 'One of six singularities that existed before the universe, as the Collector explains in Guardians of the Galaxy.',
+    function: 'Control of space: portals, teleportation, energy.', limitations: 'Raw power can harm the user; the Tesseract is used to contain and channel it.',
+    status: 'Destroyed in the main timeline (2018). Alternate-branch Stones exist, and the TVA keeps Infinity Stones it has confiscated.',
+    summary: 'The Infinity Stone of space, hidden for most of history inside the Tesseract.',
+    beginner: 'The blue Stone. For most of the saga you see it inside a glowing cube called the Tesseract. It opens portals across space.',
+    own: [
+      [null, 'Inside the Tesseract (see Tesseract for its full history)', 'mov-captain-america-first-avenger', 'loc-tonsberg', '1942–2018', 'The Stone travels inside the Tesseract for decades.'],
+      ['char-thanos', null, 'mov-infinity-war', null, '2018', 'Thanos crushes the Tesseract aboard the Statesman and takes the Stone.'],
+      DESTROYED(),
+      ['char-tony-stark', null, 'mov-endgame', 'loc-camp-lehigh', '1970', 'During the heist, Tony takes the 1970 Tesseract from Camp Lehigh.', 'Time heist 1970'],
+      ['char-steve-rogers', null, 'mov-endgame', null, '1970', 'Steve returns the borrowed Stones to their original moments (most returns are implied, not shown).', 'Time heist 1970', 'medium'],
+    ],
+  }),
+  O('obj-mind-stone', 'Mind Stone', 'mcu', {
+    category: 'Infinity Stone', form: "A yellow Stone, first in Loki's scepter, later in Vision's forehead", color: '#eab308', featured: 1,
+    origin: 'One of the six primordial Stones. It held an AI-like structure that Tony used for Ultron.', function: 'Influences minds; gave Wanda, Pietro and Vision their powers.',
+    limitations: 'Scepter control could be broken (e.g. a blow to the head freed Clint in The Avengers).', status: 'Destroyed by Thanos (2018).',
+    summary: "The Stone of mind. It powered Loki's scepter, created Ultron and gave life to Vision.",
+    own: [
+      ['char-loki', 'In the scepter given to Loki by Thanos', 'mov-avengers', 'loc-new-york', '2012', 'Loki uses the scepter to control minds.'],
+      [null, 'S.H.I.E.L.D. custody (via the scepter)', 'mov-avengers', null, '2012', 'Secured after the Battle of New York.'],
+      [null, 'HYDRA — Baron Strucker (via the scepter)', 'mov-winter-soldier', 'loc-sokovia', '2014', 'Revealed in a mid-credits scene: HYDRA uses it to experiment on people.'],
+      [null, 'The Avengers (via the scepter)', 'mov-age-of-ultron', 'loc-sokovia', '2015', 'Recovered in the opening raid.'],
+      ['char-ultron', null, 'mov-age-of-ultron', null, '2015', 'Ultron takes the scepter and puts the Stone into his new synthetic body.'],
+      ['char-vision', null, 'mov-age-of-ultron', null, '2015–2018', 'The Stone brings Vision to life and sits in his forehead.'],
+      ['char-thanos', null, 'mov-infinity-war', 'loc-wakanda', '2018', 'Wanda destroys it, but Thanos reverses time with the Time Stone and rips it out.'],
+      DESTROYED(),
+      ['char-steve-rogers', 'In the 2012 scepter', 'mov-endgame', 'loc-new-york', '2012', 'Steve tricks HYDRA agents in an elevator and takes the scepter.', 'Time heist 2012'],
+    ],
+  }),
+  O('obj-reality-stone', 'Reality Stone', 'mcu', {
+    category: 'Infinity Stone', form: 'A red fluid form called the Aether; condenses into a red Stone', color: '#dc2626', featured: 1,
+    origin: 'One of the six primordial Stones; the Dark Elves sought it as the Aether.', function: 'Alters reality and creates illusions.',
+    limitations: 'Drains and endangers a non-compatible host (Jane Foster).', status: 'Destroyed by Thanos (2018).',
+    summary: 'The Stone of reality, which appears as the liquid-like Aether.',
+    own: [
+      [null, "Hidden by Asgard's forces after defeating the Dark Elves", 'mov-thor-dark-world', null, 'Ancient past', 'Bor, Odin\'s father, hides the Aether (prologue).'],
+      ['char-jane-foster', null, 'mov-thor-dark-world', null, '2013', 'Jane accidentally absorbs the Aether.'],
+      ['char-malekith', null, 'mov-thor-dark-world', null, '2013', 'Malekith draws it out of Jane.'],
+      ['char-collector', null, 'mov-thor-dark-world', 'loc-knowhere', '2013', 'Sif and Volstagg hand it to the Collector for safekeeping (mid-credits scene).'],
+      ['char-thanos', null, 'mov-infinity-war', 'loc-knowhere', '2018', 'Thanos takes it from the Collector before Infinity War\'s Knowhere scene.'],
+      DESTROYED(),
+      ['char-rocket', null, 'mov-endgame', 'loc-asgard', '2013', 'Rocket draws the Aether out of a sleeping Jane in 2013.', 'Time heist 2013'],
+    ],
+  }),
+  O('obj-power-stone', 'Power Stone', 'mcu', {
+    category: 'Infinity Stone', form: 'A purple Stone kept in a metal sphere called the Orb', color: '#a855f7', featured: 1,
+    origin: 'One of the six primordial Stones.', function: 'Raw destructive power; it can wipe out whole planets.',
+    limitations: 'Lethal to most people who touch it; the Guardians share the load to survive.', status: 'Destroyed by Thanos (2018).',
+    summary: 'The Stone of power, carried in the Orb.',
+    own: [
+      [null, 'Hidden inside the Orb on Morag', 'mov-guardians', 'loc-morag', '2014', 'Lies in an abandoned temple.'],
+      ['char-peter-quill', null, 'mov-guardians', 'loc-morag', '2014', 'Quill steals the Orb.'],
+      ['char-ronan', null, 'mov-guardians', null, '2014', 'Ronan takes it and puts the Stone into his hammer.'],
+      ['char-peter-quill', 'The Guardians (sharing its power)', 'mov-guardians', 'loc-xandar', '2014', 'The Guardians hold the Stone together and destroy Ronan.'],
+      [null, 'Nova Corps vault on Xandar', 'mov-guardians', 'loc-xandar', '2014', 'Handed to the Nova Corps.'],
+      ['char-thanos', null, 'mov-infinity-war', 'loc-xandar', '2018', 'Thanos takes it by devastating Xandar (mentioned; happens before the film starts).'],
+      DESTROYED(),
+      [null, 'Rhodey (James Rhodes)', 'mov-endgame', 'loc-morag', '2014', 'Rhodey and Nebula take the Orb before Quill arrives.', 'Time heist 2014'],
+    ],
+  }),
+  O('obj-time-stone', 'Time Stone', 'mcu', {
+    category: 'Infinity Stone', form: 'A green Stone kept in the Eye of Agamotto', color: '#22c55e', featured: 1,
+    origin: 'One of the six primordial Stones, guarded by the Masters of the Mystic Arts.', function: 'Controls time: rewinding, looping, seeing possible futures.',
+    limitations: 'Breaking the natural order is forbidden by the Masters (Doctor Strange).', status: 'Destroyed by Thanos (2018).',
+    summary: 'The Stone of time, kept in the Eye of Agamotto at Kamar-Taj.',
+    own: [
+      [null, 'Masters of the Mystic Arts (Kamar-Taj)', 'mov-doctor-strange', 'loc-kamar-taj', 'Centuries until 2016', 'Kept in the Eye of Agamotto.'],
+      ['char-stephen-strange', null, 'mov-doctor-strange', 'loc-kamar-taj', '2016–2018', 'Strange wears the Eye and later becomes its guardian.'],
+      ['char-thanos', null, 'mov-infinity-war', 'loc-titan', '2018', 'Strange gives it to Thanos to save Tony\'s life.'],
+      DESTROYED(),
+      ['char-bruce-banner', null, 'mov-endgame', 'loc-new-york-sanctum', '2012', 'The Ancient One gives it to Bruce after he promises to return it.', 'Time heist 2012'],
+    ],
+  }),
+  O('obj-soul-stone', 'Soul Stone', 'mcu', {
+    category: 'Infinity Stone', form: 'An orange Stone kept on Vormir', color: '#f97316', featured: 1,
+    origin: 'One of the six primordial Stones.', function: 'Linked to souls; after the Snap Thanos sees young Gamora inside a "Soulworld".',
+    limitations: 'Can only be gained by sacrificing someone you love.', status: 'Destroyed by Thanos (2018).',
+    summary: 'The Stone of soul, which demands a sacrifice of love.',
+    own: [
+      ['char-red-skull', 'Guarded by the Red Skull on Vormir', 'mov-infinity-war', 'loc-vormir', 'Since 1945', 'Red Skull guides seekers but cannot take it himself.'],
+      ['char-thanos', null, 'mov-infinity-war', 'loc-vormir', '2018', 'Thanos sacrifices Gamora.'],
+      DESTROYED(),
+      ['char-clint-barton', null, 'mov-endgame', 'loc-vormir', '2014', 'Natasha sacrifices herself so Clint can take it.', 'Time heist 2014'],
+    ],
+  }),
+  // ---------------- Containers ----------------
+  O('obj-tesseract', 'Tesseract', 'mcu', {
+    category: 'Cosmic artifact (container)', contains: 'obj-space-stone', form: 'A glowing blue cube', color: '#60a5fa', featured: 1,
+    origin: 'An Asgardian-associated cube hidden on Earth; its full origin is not shown.', function: 'Contains the Space Stone and channels its power.',
+    limitations: 'Using it directly is dangerous (it transports the Red Skull to Vormir).', status: 'Crushed by Thanos (2018) in the main timeline; a 2012 copy was taken by the Loki variant and confiscated by the TVA.',
+    summary: 'The cube that contains the Space Stone. It drives the plots of First Avenger, Captain Marvel and The Avengers.',
+    beginner: 'The Tesseract is the box; the Space Stone is what\'s inside. Many characters fight over it for 70 years of story time.',
+    own: [
+      [null, 'Hidden in Tønsberg, Norway', 'mov-captain-america-first-avenger', 'loc-tonsberg', '1942', 'Hidden in a church crypt; how it got there is only hinted at.', null, 'medium'],
+      ['char-red-skull', null, 'mov-captain-america-first-avenger', 'loc-tonsberg', '1942', 'Johann Schmidt takes it for HYDRA.'],
+      ['char-howard-stark', null, 'mov-captain-america-first-avenger', null, '1945', 'Howard Stark recovers it from the ocean while searching for Steve.'],
+      [null, 'S.H.I.E.L.D. — Camp Lehigh', 'mov-endgame', 'loc-camp-lehigh', '1970', 'Stored at Camp Lehigh (seen during the time heist).'],
+      ['char-mar-vell', null, 'mov-captain-marvel', null, '1989', 'Dr. Wendy Lawson (Mar-Vell) uses it to power her light-speed engine and hides it in her lab in orbit.'],
+      ['char-goose', null, 'mov-captain-marvel', null, '1995', 'Goose the Flerken swallows it.'],
+      [null, 'S.H.I.E.L.D. — Nick Fury', 'mov-captain-marvel', null, '1995', 'Goose coughs it up on Fury\'s desk.'],
+      [null, 'S.H.I.E.L.D. — Project P.E.G.A.S.U.S.', 'mov-avengers', null, '2012', 'Studied by Selvig (teased in Thor\'s post-credits scene).'],
+      ['char-loki', null, 'mov-avengers', 'loc-new-york', '2012', 'Loki steals it and uses it to open the Chitauri portal.'],
+      ['char-thor', 'Thor (taken to Asgard)', 'mov-avengers', 'loc-asgard', '2012', 'Thor takes Loki and the Tesseract back to Asgard.'],
+      [null, "Odin's vault, Asgard", 'mov-ragnarok', 'loc-asgard', '2012–2017', 'Kept in the vault.'],
+      ['char-loki', null, 'mov-ragnarok', 'loc-asgard', '2017', 'Loki secretly takes it during Ragnarok.'],
+      ['char-thanos', null, 'mov-infinity-war', null, '2018', 'Loki hands it over to save Thor; Thanos crushes the cube for the Stone.'],
+      ['char-loki', 'Loki (2012 variant)', 'mov-endgame', 'loc-new-york', '2012', 'In the 2012 heist the Tesseract is knocked loose and the 2012 Loki escapes with it.', 'Time heist 2012 (Loki branch)'],
+      [null, 'Time Variance Authority', 'ser-loki', 'loc-tva-hq', 'Outside time', 'The TVA arrests the variant and confiscates it.', 'Loki branch'],
+    ],
+  }),
+  O('obj-loki-scepter', "Loki's Scepter", 'mcu', {
+    category: 'Weapon (container)', contains: 'obj-mind-stone', form: 'A golden spear with a blue-glowing gem housing the Mind Stone', color: '#facc15',
+    origin: 'Given to Loki by Thanos for the invasion (The Avengers; confirmed in Infinity War).', function: 'Mind control and energy blasts.',
+    limitations: 'Mind control can be broken.', status: 'Its fate after Ultron removes the Stone is not shown.',
+    summary: 'The spear that carried the Mind Stone from The Avengers to Age of Ultron.',
+    own: [
+      ['char-thanos', null, 'mov-avengers', null, '2012', 'Thanos provides it for the invasion.'],
+      ['char-loki', null, 'mov-avengers', 'loc-new-york', '2012', 'Used to control Clint and Selvig.'],
+      [null, 'HYDRA (Strucker)', 'mov-winter-soldier', 'loc-sokovia', '2014', 'Seen in HYDRA\'s lab.'],
+      [null, 'The Avengers', 'mov-age-of-ultron', 'loc-sokovia', '2015', 'Recovered by the team.'],
+      ['char-ultron', null, 'mov-age-of-ultron', null, '2015', 'Taken by Ultron.'],
+    ],
+  }),
+  O('obj-aether', 'Aether', 'mcu', { category: 'Cosmic artifact', contains: 'obj-reality-stone', form: 'Dark red liquid-like energy', color: '#b91c1c', origin: 'The fluid form of the Reality Stone.', function: 'Converts matter into dark matter; reality warping.', limitations: 'Damages its host.', status: 'Taken by Thanos as the Reality Stone.', summary: 'The fluid form of the Reality Stone. The Dark Elves wanted it.', own: [] }),
+  O('obj-orb', 'The Orb', 'mcu', { category: 'Container', contains: 'obj-power-stone', form: 'Metal sphere', color: '#7c3aed', origin: 'A container that protects people from the Power Stone.', function: 'Holds the Power Stone safely.', limitations: 'Opening it exposes people to the Stone.', status: 'Not seen after Endgame.', summary: 'The sphere that holds the Power Stone in Guardians of the Galaxy.', own: [] }),
+  O('obj-eye-of-agamotto', 'Eye of Agamotto', 'mcu', { category: 'Magical relic (container)', contains: 'obj-time-stone', form: 'Amulet', color: '#16a34a', origin: 'Created by Agamotto, first Sorcerer Supreme (as stated in Doctor Strange).', function: 'Houses and focuses the Time Stone.', limitations: 'Empty after Infinity War.', status: 'Its Stone was given to Thanos.', summary: 'The amulet that held the Time Stone.', own: [] }),
+
+  // ---------------- Gauntlets ----------------
+  O('obj-infinity-gauntlet', 'Infinity Gauntlet', 'mcu', {
+    category: 'Cosmic artifact', creator: 'char-eitri', form: 'Golden glove with six Stone settings', color: '#f59e0b', featured: 1,
+    origin: 'Forged by Eitri on Nidavellir under threat from Thanos (Infinity War).', material: 'Not stated on screen.', function: 'Lets one person hold and use all six Stones together.',
+    limitations: 'The Snap badly injures Thanos and damages the gauntlet.', status: 'Damaged; with the Stones destroyed it is useless.',
+    summary: 'The gauntlet Thanos uses to combine the Stones and perform the Snap.',
+    own: [['char-thanos', null, 'mov-age-of-ultron', null, '2015', 'Thanos takes up an empty gauntlet (credits scene) — "Fine. I\'ll do it myself."'], ['char-thanos', null, 'mov-infinity-war', null, '2018', 'Thanos fills the gauntlet and snaps.']],
+  }),
+  O('obj-nano-gauntlet', 'Nano Gauntlet', 'mcu', {
+    category: 'Technology', creator: 'char-tony-stark', form: 'Stark-built nanotech gauntlet', color: '#dc2626',
+    origin: 'Built by Tony, Bruce and Rocket in 2023 to hold the Stones brought back from the time heist.', function: 'Lets the Avengers use the six borrowed Stones.',
+    limitations: 'The energy is lethal; Bruce barely survives, and Tony does not.', status: 'Its fate after Endgame is not shown.',
+    summary: 'The Avengers-built gauntlet used to undo the Snap and to defeat Thanos.',
+    own: [
+      ['char-bruce-banner', null, 'mov-endgame', 'loc-avengers-compound', '2023', 'Bruce snaps everyone back — the Blip.'],
+      ['char-thanos', '2014 Thanos (attempting)', 'mov-endgame', 'loc-avengers-compound', '2023', 'After a relay through the heroes, Thanos gets hold of it, but Tony has taken the Stones.'],
+      ['char-tony-stark', null, 'mov-endgame', 'loc-avengers-compound', '2023', 'Tony transfers the Stones to his own suit and snaps away Thanos and his army.'],
+    ],
+  }),
+
+  // ---------------- Weapons ----------------
+  O('obj-mjolnir', 'Mjolnir', 'mcu', {
+    category: 'Weapon', form: 'Hammer', color: '#94a3b8', featured: 1, origin: 'Odin enchants it so only the worthy can lift it (Thor, 2011). Its forging is not shown on screen.',
+    material: 'Uru (stated in Thor dialogue; needs verification)', function: 'Flight, lightning, returns when called.', limitations: 'Only the worthy can lift it.',
+    status: 'Reassembles for Jane Foster in Love and Thunder. Its status after her death is not recorded here.',
+    summary: "Thor's enchanted hammer. Steve Rogers and Vision also prove worthy of it.",
+    own: [
+      ['char-odin', null, 'mov-thor', 'loc-asgard', '2010', 'Odin strips Thor of it and casts it to Earth with the worthiness enchantment.'],
+      [null, 'Stuck in a crater in New Mexico', 'mov-thor', null, '2010', 'No one can lift it until Thor proves himself.'],
+      ['char-thor', null, 'mov-thor', null, '2010–2017', 'Thor regains it.'],
+      ['char-vision', 'Vision (briefly)', 'mov-age-of-ultron', null, '2015', 'Vision lifts it and hands it to Thor.'],
+      ['char-hela', 'Destroyed by Hela', 'mov-ragnarok', null, '2017', 'Hela crushes it in Norway.'],
+      ['char-thor', 'Thor (2013 Mjolnir)', 'mov-endgame', 'loc-asgard', '2013', 'Thor summons his 2013 hammer during the heist.', 'Time heist 2013'],
+      ['char-steve-rogers', null, 'mov-endgame', 'loc-avengers-compound', '2023', 'Steve lifts it in the battle against Thanos.', 'Time heist 2013'],
+      ['char-jane-foster', null, 'mov-love-and-thunder', 'loc-new-asgard', 'After 2023', 'The shattered hammer reassembles for Jane.'],
+    ],
+  }),
+  O('obj-stormbreaker', 'Stormbreaker', 'mcu', {
+    category: 'Weapon', creator: 'char-eitri', form: 'Axe with a hammer head; handle grown from Groot', color: '#64748b',
+    origin: 'Forged on Nidavellir by Eitri and Thor in Infinity War.', material: 'Uru (needs verification); handle from Groot\'s arm', function: 'Can summon the Bifrost; strong enough to hurt Thanos.',
+    limitations: 'Not established.', status: 'Thor still has it (Love and Thunder).', summary: "Thor's axe, made to kill Thanos.",
+    own: [['char-thor', null, 'mov-infinity-war', 'loc-nidavellir', '2018', 'Forged at Nidavellir; Thor strikes Thanos with it in Wakanda.'], [null, 'Gorr the God Butcher (stolen)', 'mov-love-and-thunder', null, 'After 2023', 'Gorr uses it to open the gate to Eternity.']],
+  }),
+  O('obj-cap-shield', "Captain America's shield", 'mcu', {
+    category: 'Weapon / armor', creator: 'char-howard-stark', form: 'Round star-spangled shield', color: '#2563eb', featured: 1,
+    origin: 'Made by Howard Stark from vibranium (Captain America: The First Avenger).', material: 'Vibranium', function: 'Absorbs impacts; thrown weapon.',
+    limitations: 'Thanos cracks it in Endgame.', status: 'Carried by Sam Wilson as Captain America.',
+    summary: 'The vibranium shield that becomes the symbol of Captain America.',
+    own: [
+      ['char-steve-rogers', null, 'mov-captain-america-first-avenger', null, '1943', 'Howard Stark gives Steve the vibranium shield.'],
+      ['char-tony-stark', null, 'mov-civil-war', null, '2016', 'Steve drops the shield after fighting Tony.'],
+      ['char-steve-rogers', null, 'mov-endgame', 'loc-avengers-compound', '2023', 'Tony gives it back before the time heist; Thanos cracks it.'],
+      ['char-sam-wilson', null, 'mov-endgame', null, '2023', 'An elderly Steve gives Sam a shield.'],
+      ['char-john-walker', null, 'ser-falcon-winter-soldier', null, '2024', 'The government hands it to Walker after Sam donates it to a museum.'],
+      ['char-sam-wilson', null, 'ser-falcon-winter-soldier', null, '2024', 'Sam takes it back and becomes Captain America.'],
+    ],
+  }),
+  O('obj-ten-rings', 'The Ten Rings', 'mcu', { category: 'Weapon', form: 'Ten metal rings worn on the arms', color: '#0891b2', origin: 'Found by Wenwu a thousand years ago; their origin is unexplained.', function: 'Long life and powerful blasts.', limitations: 'Their source is a mystery: the credits scene shows them sending a signal.', status: 'Shang-Chi wields them.', summary: 'Ancient rings that give Wenwu, and later Shang-Chi, power.', own: [[null, 'Wenwu', 'mov-shang-chi', null, 'About 1,000 years', 'Wenwu uses them to build an empire.'], ['char-shang-chi', null, 'mov-shang-chi', null, '2024', 'They pass to Shang-Chi.']] }),
+  O('obj-darkhold', 'Darkhold', 'mcu', { category: 'Magical relic', form: 'Book of dark spells', color: '#7f1d1d', origin: 'Linked to Chthon and Mount Wundagore (Multiverse of Madness).', function: 'Dark magic, including dreamwalking.', limitations: 'Corrupts its user.', status: 'Wanda destroys every copy as Wundagore collapses (as shown).', summary: 'The "Book of the Damned" that corrupts Wanda.', own: [['char-agatha', null, 'ser-wandavision', 'loc-westview', '2023', 'Kept in Agatha\'s basement.'], ['char-wanda-maximoff', null, 'ser-wandavision', 'loc-westview', '2023', 'Wanda studies it after leaving Westview.']] }),
+  O('obj-fury-pager', "Fury's pager", 'mcu', { category: 'Device', creator: 'char-carol-danvers', form: 'Modified 1990s pager', color: '#f59e0b', origin: 'Carol modifies it so Fury can call her (Captain Marvel).', function: 'Emergency signal to Carol across space.', limitations: 'For emergencies only.', status: 'Answered in Endgame.', summary: 'The pager that links Infinity War\'s ending to Captain Marvel.', own: [['char-nick-fury', null, 'mov-captain-marvel', null, '1995', 'Carol gives it to Fury.'], ['char-nick-fury', null, 'mov-infinity-war', null, '2018', 'Fury sends a message before turning to dust (credits scene).']] }),
+
+  // ---------------- Materials & substances ----------------
+  O('obj-vibranium', 'Vibranium', 'mcu', {
+    category: 'Material', form: 'Metal ore', color: '#a78bfa', featured: 1,
+    origin: 'A meteorite rich in vibranium crashed in Africa ages ago, where Wakanda grew around it (Black Panther). Wakanda Forever shows it also exists under the ocean near Talokan.',
+    function: 'Absorbs and stores kinetic energy; basis of Wakandan technology.', limitations: 'Very rare outside Wakanda and Talokan.', status: 'Mined in Wakanda; sought by other nations.',
+    summary: "The MCU's wonder metal: Captain America's shield, Black Panther suits, Vision's body and Wakanda's technology.",
+    beginner: 'Vibranium is a fictional metal that soaks up energy from impacts. Wakanda is built on a huge deposit of it, which is why it is so advanced.',
+    deep: 'Uses on screen: Howard Stark\'s shield (First Avenger), Ultron\'s body and Vision\'s synthetic body (Age of Ultron), the Panther suits, Bucky\'s later arm and Wakandan weapons (Black Panther, Infinity War), a vibranium detector and Talokan\'s deposits (Wakanda Forever). Ulysses Klaue steals and sells it (Age of Ultron, Black Panther). Comparisons with adamantium are not established on screen in the MCU.',
+    own: [],
+  }),
+  O('obj-heart-shaped-herb', 'Heart-Shaped Herb', 'mcu', { category: 'Substance', form: 'Glowing purple flower', color: '#c026d3', origin: 'Grew from vibranium-affected soil (Black Panther).', function: 'Gives a Black Panther enhanced strength, speed and senses, and access to the ancestral plane.', limitations: 'Killmonger burns the garden; Shuri recreates it synthetically in Wakanda Forever.', status: 'Recreated synthetically by Shuri.', summary: 'The plant that empowers the Black Panther.', own: [] }),
+  O('obj-uru', 'Uru', 'mcu', { category: 'Material', form: 'Metal', color: '#9ca3af', origin: 'Associated with Asgardian/dwarven weapons.', function: 'Used for enchanted weapons.', limitations: 'Not established.', status: 'Not established.', conf: 'medium', verify: 'needs-review', summary: 'The metal associated with Thor\'s weapons. How much the MCU films state about Uru on screen needs verification.', own: [] }),
+  O('obj-adamantium-mcu', 'Adamantium (MCU)', 'mcu', { category: 'Material', form: 'Metal', color: '#cbd5e1', origin: 'Found inside the body of the dead Celestial Tiamut (Celestial Island), as revealed in Captain America: Brave New World.', function: 'Described as an extremely valuable, ultra-strong new material.', limitations: 'Not established beyond Brave New World.', status: 'Its discovery triggers an international race.', summary: 'A new metal in the MCU, harvested from Celestial Island.', own: [] }),
+  O('obj-adamantium-fox', 'Adamantium (Fox X-Men)', 'fox-xmen', { category: 'Material', form: 'Metal', color: '#e2e8f0', origin: 'Used by the Weapon X program.', function: "Bonded to Logan's skeleton and claws.", limitations: 'Slowly poisons Logan (Logan).', status: 'Fox continuity only.', summary: "The metal on Wolverine's skeleton in the Fox films. A different continuity from MCU adamantium.", own: [['char-logan-fox', null, 'mov-origins-wolverine', null, '1979', 'Bonded to Logan in the Weapon X procedure.']] }),
+  O('obj-kamala-bangle', "Kamala's bangle", 'mcu', { category: 'Cosmic artifact', form: 'Bracelet', color: '#facc15', origin: 'A family heirloom; The Marvels shows Dar-Benn wielding its twin.', function: 'Unlocks Kamala\'s light-based powers.', limitations: 'Not established.', status: 'Worn by Kamala.', summary: 'The bangle that gives Ms. Marvel her powers.', own: [['char-kamala-khan', null, 'ser-ms-marvel', null, '2025', 'Received from her grandmother.']] }),
+];

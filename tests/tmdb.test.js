@@ -1,0 +1,55 @@
+import { describe, it, expect, afterAll, beforeAll } from 'vitest';
+import { pickMatch } from '../server/services/tmdb.js';
+import { seed } from '../server/db/seed/index.js';
+import { freshDb } from './helpers.js';
+
+const movie = (id, title, date, poster = '/p.jpg') => ({ id, title, release_date: date, poster_path: poster });
+
+describe('TMDB poster matching', () => {
+  it('picks the result with the same title and year', () => {
+    const r = [movie(1, 'Blade', '2027-01-01'), movie(2, 'Blade', '1998-08-21'), movie(3, 'Blade Runner', '1982-06-25')];
+    expect(pickMatch(r, { title: 'Blade', year: '1998' })?.id).toBe(2);
+  });
+
+  it('ignores punctuation differences', () => {
+    const r = [movie(9, 'Spider-Man: No Way Home', '2021-12-15')];
+    expect(pickMatch(r, { title: 'Spider Man No Way Home', year: '2021' })?.id).toBe(9);
+  });
+
+  it('allows a one-year regional difference', () => {
+    expect(pickMatch([movie(4, 'Logan', '2017-02-28')], { title: 'Logan', year: '2016' })?.id).toBe(4);
+  });
+
+  it('refuses to guess when no title matches exactly', () => {
+    const r = [movie(5, 'Thor: Ragnarok', '2017-10-25'), movie(6, 'Thor: The Dark World', '2013-10-30')];
+    expect(pickMatch(r, { title: 'Thor', year: '2011' })).toBeNull();
+  });
+
+  it('refuses results without a poster', () => {
+    expect(pickMatch([movie(7, 'Eternals', '2021-11-03', null)], { title: 'Eternals', year: '2021' })).toBeNull();
+  });
+
+  it('matches series by name and first air date', () => {
+    const r = [{ id: 8, name: 'Loki', first_air_date: '2021-06-09', poster_path: '/l.jpg' }];
+    expect(pickMatch(r, { title: 'Loki', year: '2021', isTv: true })?.id).toBe(8);
+  });
+});
+
+describe('synced posters', () => {
+  let ctx;
+  beforeAll(async () => {
+    ctx = await freshDb();
+  });
+  afterAll(async () => ctx?.cleanup());
+
+  it('survive a content reseed', async () => {
+    await ctx.db.run("INSERT INTO sources (id, title, category, link_status) VALUES ('src-tmdb-api', 'TMDB API', 'metadata', 'ok')");
+    await ctx.db.run(
+      "INSERT INTO media_assets (id, entity_id, kind, url, source_id, attribution, alt, is_primary, link_status) VALUES ('tmdb-poster-mov-endgame', 'mov-endgame', 'poster', 'https://image.tmdb.org/t/p/w500/x.jpg', 'src-tmdb-api', 'Poster: TMDB', 'Poster', 1, 'ok')"
+    );
+    await seed(ctx.db);
+    const m = await ctx.db.get("SELECT url FROM media_assets WHERE id = 'tmdb-poster-mov-endgame'");
+    expect(m?.url).toBe('https://image.tmdb.org/t/p/w500/x.jpg');
+    expect(await ctx.db.all('PRAGMA foreign_key_check')).toEqual([]);
+  });
+});

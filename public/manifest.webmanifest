@@ -1,0 +1,14 @@
+{
+  "name": "Universe Explorer: an unofficial guide to Marvel on screen",
+  "short_name": "Universe Explorer",
+  "description": "An unofficial fan-made knowledge base of Marvel films and series: characters, stories, timelines and connections.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f6fa",
+  "theme_color": "#f5f6fa",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
