@@ -37,6 +37,7 @@ export const NAV_GROUPS = [
     items: [
       { path: '/movies', label: 'Movies', icon: 'Film' },
       { path: '/series', label: 'TV Series', icon: 'Tv' },
+      { path: '/watch-flow', label: 'Watch Flow Chart', icon: 'Workflow' },
       { path: '/episodes', label: 'Episodes', icon: 'ListVideo' },
       { path: '/stories', label: 'Story Explorer', icon: 'BookOpen' },
       { path: '/cameos', label: 'Cameos & Post-Credits', icon: 'Clapperboard' },

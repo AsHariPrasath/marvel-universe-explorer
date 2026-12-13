@@ -1,7 +1,7 @@
 // Type-specific sections rendered on the entity detail page.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronLeft, ChevronRight, MapPin, CircleCheck, CircleX } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, MapPin, CircleCheck, CircleX, Workflow } from 'lucide-react';
 import { Section, SpoilerGuard, EntityLink, ConfidenceBadge, Segmented, fmtDate, fmtRuntime, Note, TheoryLabel } from './ui.jsx';
 
 const Facts = ({ rows }) => {
@@ -257,10 +257,21 @@ export function Cast({ cast }) {
 
 const PRIORITY = { essential: 'text-brand-soft', recommended: 'text-amber-700', optional: 'text-ink-400' };
 
-export function WatchLinks({ s }) {
-  if (!s.prerequisites?.length && !s.leadsTo?.length) return null;
+export function WatchLinks({ s, id }) {
+  const chart = id && (
+    <Link to={`/watch-flow?t=${encodeURIComponent(id)}`} className="btn text-xs !py-1">
+      <Workflow className="size-3.5" /> See it in the flow chart
+    </Link>
+  );
+  if (!s.prerequisites?.length && !s.leadsTo?.length) {
+    return chart ? (
+      <Section title="What to watch before and after" action={chart}>
+        <p className="text-sm text-ink-500">No curated links yet. The flow chart shows what was released before and after this title.</p>
+      </Section>
+    ) : null;
+  }
   return (
-    <Section title="What to watch before and after">
+    <Section title="What to watch before and after" action={chart}>
       <div className="grid md:grid-cols-2 gap-4">
         <div>
           <h3 className="text-sm text-ink-400 mb-2">Watch first</h3>

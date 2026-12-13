@@ -16,6 +16,7 @@ const Universes = lazy(() => import('./pages/Universes.jsx'));
 const Timelines = lazy(() => import('./pages/Timelines.jsx'));
 const Stories = lazy(() => import('./pages/Stories.jsx'));
 const Relationships = lazy(() => import('./pages/Relationships.jsx'));
+const WatchFlow = lazy(() => import('./pages/WatchFlow.jsx'));
 const Objects = lazy(() => import('./pages/Objects.jsx'));
 const Cameos = lazy(() => import('./pages/Cameos.jsx'));
 const Doomsday = lazy(() => import('./pages/Doomsday.jsx'));
@@ -52,6 +53,7 @@ const router = createBrowserRouter([
       { path: 'timelines', element: S(<Timelines />) },
       { path: 'stories', element: S(<Stories />) },
       { path: 'relationships', element: S(<Relationships />) },
+      { path: 'watch-flow', element: S(<WatchFlow />) },
       { path: 'objects', element: S(<Objects />) },
       { path: 'cameos', element: S(<Cameos />) },
       { path: 'doomsday', element: S(<Doomsday />) },

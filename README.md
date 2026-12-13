@@ -29,13 +29,14 @@ A visual, story-driven knowledge platform for Marvel **films and series**: the M
 
 ## Features
 
-**Pages (all in the sidebar).** Home · Search · Learning Paths · Doomsday Preparation · Movies · TV Series · Episodes · Story Explorer · Cameos & Post-Credits · Characters · Teams & Factions · Organizations · Species · Relationships (interactive graph) · Universes · Timelines · Locations · Events & Battles · Objects & Infinity Stones · Technology & Science · Powers · Magic · Concepts · Fan Theories · Favorites & Progress · Settings · Content Coverage · Admin. There is also a Compare page, a detail page for every entry, and a 404 page.
+**Pages (all in the sidebar).** Home · Search · Learning Paths · Doomsday Preparation · Movies · TV Series · Watch Flow Chart · Episodes · Story Explorer · Cameos & Post-Credits · Characters · Teams & Factions · Organizations · Species · Relationships (interactive graph) · Universes · Timelines · Locations · Events & Battles · Objects & Infinity Stones · Technology & Science · Powers · Magic · Concepts · Fan Theories · Favorites & Progress · Settings · Content Coverage · Admin. There is also a Compare page, a detail page for every entry, and a 404 page.
 
 **Every detail page** has *Quick view*, *Beginner*, *Deep dive*, *Story breakdown* (for titles that have one), *Connections*, *Sources* and *My notes* tabs, plus Save, “Revise later”, watch status, Share/copy link and Compare.
 
 Highlights:
 
 - **Story breakdowns:** chapter-by-chapter original summaries (what happens, why it matters, what changes, what it leads to). Infinity War has 10 chapters and Endgame 15.
+- **Watch flow chart** (`/watch-flow`): every film and series on one chart, one lane per universe and one column per release year. One click or tap highlights a title's whole before/after chain and opens a panel with curated watch-first links (essential, recommended, optional, each with its reason), the titles further along the chain, total runtime, and the previous and next titles in release order and in-universe order. Filters apply instantly: universe, films or series, years, MCU phase, link types and importance, and "only titles with watch-before links". The selection and filters are kept in the URL, so a view can be shared. Phones get a list view with before/after shown on each title. Every film and series page links to it. The logic is in `src/lib/flow.js`.
 - **Character journeys:** every recorded appearance, in release order or story order, with what the character does and what changes.
 - **Infinity Stones dashboard:** a card per Stone with its possession chain, a side-by-side comparison table, and alternate-branch holdings labelled.
 - **Ownership chains:** who held each object, when, where and how, with confidence levels.

@@ -146,7 +146,7 @@ function Overview({ d, full = false, onMore }) {
           </Note>
         </div>
       )}
-      {!full && (t === 'movie' || t === 'series') && <D.WatchLinks s={s} />}
+      {!full && (t === 'movie' || t === 'series') && <D.WatchLinks s={s} id={e.id} />}
       {!full && t === 'object' && <D.OwnershipChain rows={s.ownership} note={s.ownership_note} />}
       {!full && t === 'series' && <D.Seasons seasons={s.seasons} />}
       {!full && (
@@ -170,7 +170,7 @@ function FullSections({ d }) {
       {t === 'character' && <D.Memberships rows={s.memberships} />}
       {t === 'character' && <D.HeldObjects rows={s.held} />}
       {t === 'series' && <D.Seasons seasons={s.seasons} />}
-      {(t === 'movie' || t === 'series') && <D.WatchLinks s={s} />}
+      {(t === 'movie' || t === 'series') && <D.WatchLinks s={s} id={e.id} />}
       {(t === 'movie' || t === 'series' || t === 'episode') && <D.Cast cast={s.cast} />}
       {t === 'object' && <D.OwnershipChain rows={s.ownership} note={s.ownership_note} />}
       {(t === 'organization' || t === 'team') && <D.Memberships rows={s.members} title="Members over time" memberSide />}
@@ -283,7 +283,7 @@ export default function Detail() {
             </p>
           )}
           {e.type === 'concept' && <D.ConceptBody s={s} />}
-          {isProd && <D.WatchLinks s={s} />}
+          {isProd && <D.WatchLinks s={s} id={e.id} />}
           <p className="text-sm text-ink-400">
             Want more detail? Open <button className="underline" onClick={() => setTab('deep')}>Deep dive</button>, or <button className="underline" onClick={() => setTab('overview')}>Quick view</button> for the key facts.
           </p>

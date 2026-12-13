@@ -100,6 +100,23 @@ export function makeRoutes(db, opts = {}) {
     );
     return { episodes, seriesWithoutGuides };
   });
+  // Watch flow chart: every published film and series plus the curated
+  // "watch before / leads to" links. Release-order and story-order neighbours
+  // are derived in the browser so they follow the active filters.
+  get('/flow', async () => {
+    const titles = await db.all(
+      `SELECT e.id, e.name, e.type, e.continuity_id, e.spoiler_level,
+              p.release_date, p.release_status, p.runtime_min, p.phase, p.saga, p.chrono_order, p.story_period, p.story_year,
+              m.url AS image_url, m.is_illustration AS image_is_illustration
+       FROM entities e JOIN productions p ON p.entity_id = e.id
+       LEFT JOIN media_assets m ON m.entity_id = e.id AND m.is_primary = 1 AND m.link_status <> 'broken'
+       WHERE e.type IN ('movie', 'series') AND e.verification_status <> 'pending'
+       ORDER BY p.release_date, e.name`
+    );
+    const ids = new Set(titles.map((t) => t.id));
+    const links = (await db.all('SELECT id, from_id, to_id, kind, priority, note FROM story_connections ORDER BY id')).filter((l) => ids.has(l.from_id) && ids.has(l.to_id));
+    return { titles, links };
+  });
   get('/home', () => repo.home());
   get('/stories', () => repo.stories());
   get('/cameos', ({ query }) => repo.cameos({ kind: str(query.kind, 30), q: str(query.q, 100), resolution: str(query.resolution, 30) }));
