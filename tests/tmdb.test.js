@@ -1,5 +1,5 @@
 import { describe, it, expect, afterAll, beforeAll } from 'vitest';
-import { pickMatch } from '../server/services/tmdb.js';
+import { pickMatch, pickActor, actorNames } from '../server/services/tmdb.js';
 import { seed } from '../server/db/seed/index.js';
 import { freshDb } from './helpers.js';
 
@@ -35,6 +35,31 @@ describe('TMDB poster matching', () => {
   });
 });
 
+describe('TMDB actor photo matching', () => {
+  const person = (id, name, profile = '/a.jpg') => ({ id, name, profile_path: profile, character: 'x' });
+
+  it('reads the actor names out of our credit text', () => {
+    expect(actorNames('Mark Ruffalo (Edward Norton in The Incredible Hulk)')).toEqual(['Mark Ruffalo']);
+    expect(actorNames('Tom Holland / Tobey Maguire, Andrew Garfield')).toEqual(['Tom Holland', 'Tobey Maguire', 'Andrew Garfield']);
+    expect(actorNames('Anthony Mackie')).toEqual(['Anthony Mackie']);
+    expect(actorNames('')).toEqual([]);
+  });
+
+  it('matches the exact person, ignoring accents and case', () => {
+    const cast = [person(1, 'Zoe Saldana'), person(2, 'Zoë Saldaña'), person(3, 'Dave Bautista')];
+    expect(pickActor(cast, 'zoe saldana')?.id).toBe(1);
+    expect(pickActor([person(2, 'Zoë Saldaña')], 'Zoe Saldana')?.id).toBe(2);
+    expect(pickActor(cast, 'Dave Bautista')?.id).toBe(3);
+  });
+
+  it('never guesses: partial names and missing photos give no match', () => {
+    expect(pickActor([person(1, 'Chris Evans')], 'Chris Hemsworth')).toBeNull();
+    expect(pickActor([person(1, 'Chris Evans')], 'Chris')).toBeNull();
+    expect(pickActor([person(1, 'Chris Evans', null)], 'Chris Evans')).toBeNull();
+    expect(pickActor([person(1, 'Chris Evans')], '')).toBeNull();
+  });
+});
+
 describe('synced posters', () => {
   let ctx;
   beforeAll(async () => {
@@ -51,5 +76,22 @@ describe('synced posters', () => {
     const m = await ctx.db.get("SELECT url FROM media_assets WHERE id = 'tmdb-poster-mov-endgame'");
     expect(m?.url).toBe('https://image.tmdb.org/t/p/w500/x.jpg');
     expect(await ctx.db.all('PRAGMA foreign_key_check')).toEqual([]);
+  });
+
+  it('show actor photos in the cast list and the character journey', async () => {
+    const a = await ctx.db.get("SELECT id, character_id FROM appearances WHERE production_id = 'mov-endgame' AND actor IS NOT NULL LIMIT 1");
+    const url = 'https://image.tmdb.org/t/p/w342/actor.jpg';
+    await ctx.db.run(
+      "INSERT INTO media_assets (id, entity_id, kind, url, source_id, attribution, alt, is_primary, link_status) VALUES (?, ?, 'profile', ?, 'src-tmdb-api', 'Photo: TMDB', 'Actor', 0, 'ok')",
+      [`tmdb-ap-${a.id}`, a.character_id, url]
+    );
+    const { makeEntityRepo } = await import('../server/repo/entities.js');
+    const repo = makeEntityRepo(ctx.db);
+    const film = await repo.get('mov-endgame');
+    expect(film.sections.cast.find((c) => c.id === a.id)?.photo_url).toBe(url);
+    const ch = await repo.get(a.character_id);
+    const j = ch.sections.journey.find((x) => x.id === a.id);
+    expect(j.photo_url).toBe(url);
+    expect(j.poster_url).toBe('https://image.tmdb.org/t/p/w500/x.jpg');
   });
 });

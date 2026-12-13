@@ -7,7 +7,7 @@ import path from 'node:path';
 import { makeAdminRepo } from './repo/admin.js';
 import { makeRoutes } from './routes.js';
 import { checkLinks } from './services/linkcheck.js';
-import { syncTmdb, tmdbConfigured } from './services/tmdb.js';
+import { syncTmdb, syncCast, tmdbConfigured } from './services/tmdb.js';
 import { ROOT } from './db/index.js';
 
 const str = (v, max = 200) => (typeof v === 'string' ? v.slice(0, max) : undefined);
@@ -71,7 +71,12 @@ export function createApp(db, { serveStatic = false } = {}) {
   adm.post('/pending', async (req, res) => res.status(201).json(await admin.submitPending(req.body ?? {})));
   adm.post('/pending/:id/:decision', async (req, res) => res.json(await admin.reviewPending(req.params.id, req.params.decision)));
   adm.post('/linkcheck', async (req, res) => res.json(await checkLinks(db, { only: req.body?.all ? 'all' : 'unchecked' })));
-  adm.post('/tmdb/sync', async (req, res) => res.json(await syncTmdb(db)));
+  adm.post('/tmdb/sync', async (req, res) => {
+    const posters = await syncTmdb(db);
+    if (!posters.ok) return res.json(posters);
+    const cast = await syncCast(db);
+    res.json({ ...posters, castPhotos: cast.photos, charactersWithPhoto: cast.characters, castNotFound: cast.unmatched?.length ?? 0 });
+  });
   api.use('/admin', adm);
 
   api.use((req, res) => res.status(404).json({ error: 'Unknown API route' }));

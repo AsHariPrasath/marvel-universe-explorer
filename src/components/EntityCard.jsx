@@ -10,14 +10,39 @@ export const isProduction = (e) => e.type === 'movie' || e.type === 'series';
 export function EntityImage({ e, className = '', iconSize }) {
   const [failed, setFailed] = useState(false);
   if (e.image_url && !e.image_is_illustration && !failed) {
+    // Character "images" are photos of the actor (TMDB profile), so say so in the alt text.
+    const profile = e.image_kind === 'profile';
+    const actor = e.actor ? actorName(e.actor) : null;
+    const alt = profile ? `Photo of ${actor ?? 'the actor'}, who plays ${e.name}` : `Poster: ${e.name}`;
     return (
       <figure className={`relative overflow-hidden bg-ink-850 ${className}`}>
-        <img src={e.image_url} alt={`Poster: ${e.name}`} loading="lazy" decoding="async" onError={() => setFailed(true)} className="absolute inset-0 size-full object-cover" referrerPolicy="no-referrer" />
+        <img src={e.image_url} alt={alt} loading="lazy" decoding="async" onError={() => setFailed(true)} className={`absolute inset-0 size-full object-cover ${profile ? 'object-[50%_20%]' : ''}`} referrerPolicy="no-referrer" />
         {e.image_attribution && <figcaption className="absolute bottom-1.5 right-1.5 text-[9px] text-white/90 bg-black/55 backdrop-blur-sm px-1.5 py-0.5 rounded">{e.image_attribution}</figcaption>}
       </figure>
     );
   }
   return <Illustration id={e.id} type={e.type} name={e.name} accent={e.accent ?? e.obj_color} className={className} iconSize={iconSize} />;
+}
+
+// "Mark Ruffalo (Edward Norton in The Incredible Hulk)" -> "Mark Ruffalo"
+export const actorName = (s) => String(s ?? '').replace(/\s*\(.*\)\s*/g, '').trim();
+
+// TMDB serves fixed widths; ask for a small one for thumbnails.
+export const sizedImage = (url, size = 'w185') => (url && /^https:\/\/image\.tmdb\.org\/t\/p\/[a-z0-9]+\//.test(url) ? url.replace(/\/t\/p\/[a-z0-9]+\//, `/t/p/${size}/`) : url);
+
+// Small square/portrait image with a letter fallback, used in lists (cast, journey, flow chart).
+export function Thumb({ src: rawSrc, alt, label, className = 'w-10 h-14', round = false, size = 'w185' }) {
+  const [failed, setFailed] = useState(false);
+  const src = sizedImage(rawSrc, size);
+  const shape = round ? 'rounded-full' : 'rounded-md';
+  if (!src || failed) {
+    return (
+      <div aria-hidden="true" className={`${className} ${shape} shrink-0 grid place-items-center bg-ink-850 text-ink-400 text-sm font-semibold`}>
+        {String(label ?? '?').trim().charAt(0).toUpperCase()}
+      </div>
+    );
+  }
+  return <img src={src} alt={alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)} className={`${className} ${shape} shrink-0 object-cover object-[50%_20%] bg-ink-850`} />;
 }
 
 function meta(e) {

@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight, MapPin, CircleCheck, CircleX, Workflow } from 'lucide-react';
+import { Thumb, actorName } from './EntityCard.jsx';
 import { Section, SpoilerGuard, EntityLink, ConfidenceBadge, Segmented, fmtDate, fmtRuntime, Note, TheoryLabel } from './ui.jsx';
 
 const Facts = ({ rows }) => {
@@ -64,8 +65,12 @@ export function CharacterJourney({ s }) {
     >
       <ol className="relative border-l border-black/[0.09] ml-2 space-y-4">
         {items.map((a) => (
-          <li key={a.id} className="ml-5">
+          <li key={a.id} className="ml-5 flex gap-3">
             <span className="absolute -left-[5px] mt-1.5 size-2.5 rounded-full bg-brand" />
+            <Link to={`/e/${a.production_id}`} tabIndex={-1} aria-hidden="true" className="shrink-0">
+              <Thumb src={a.poster_url} alt="" label={a.production_name} className="w-10 h-[3.75rem]" />
+            </Link>
+            <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <EntityLink id={a.production_id} name={a.production_name} className="font-medium" />
               <span className="text-xs text-ink-400">{fmtDate(a.release_date)}</span>
@@ -74,6 +79,7 @@ export function CharacterJourney({ s }) {
               {a.is_flashback ? <span className="chip">Flashback</span> : null}
               <ConfidenceBadge level={a.confidence} />
             </div>
+            {a.actor && <div className="text-xs text-ink-400">Played by {a.actor}</div>}
             <SpoilerGuard level={1}>
               {a.doing && <p className="text-sm text-ink-300 mt-1">{a.doing}</p>}
               {a.changes && (
@@ -82,6 +88,7 @@ export function CharacterJourney({ s }) {
                 </p>
               )}
             </SpoilerGuard>
+            </div>
           </li>
         ))}
       </ol>
@@ -239,15 +246,18 @@ export function Cast({ cast }) {
     <Section title="Characters in this title">
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {cast.map((a) => (
-          <Link key={a.id} to={`/e/${a.character_id}`} className="card p-3 hover:border-black/[0.135]">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-medium truncate">{a.character_name}</span>
-              <span className="chip shrink-0">{APPEARANCE_LABEL[a.appearance_type] ?? a.appearance_type}</span>
+          <Link key={a.id} to={`/e/${a.character_id}`} className="card p-3 hover:border-black/[0.135] flex gap-3 min-w-0">
+            <Thumb src={a.photo_url} alt={a.actor ? `Photo of ${actorName(a.actor)}, who plays ${a.character_name}` : a.character_name} label={a.character_name} className="w-14 h-[4.5rem]" />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-start justify-between gap-2">
+                <span className="font-medium leading-snug">{a.character_name}</span>
+                <span className="chip shrink-0">{APPEARANCE_LABEL[a.appearance_type] ?? a.appearance_type}</span>
+              </div>
+              {a.actor && <div className="text-xs text-ink-400">Played by {a.actor}</div>}
+              <SpoilerGuard level={1}>
+                <div className="text-xs text-ink-300 mt-1 line-clamp-2">{a.doing}</div>
+              </SpoilerGuard>
             </div>
-            {a.actor && <div className="text-xs text-ink-400">{a.actor}</div>}
-            <SpoilerGuard level={1}>
-              <div className="text-xs text-ink-300 mt-1 line-clamp-2">{a.doing}</div>
-            </SpoilerGuard>
           </Link>
         ))}
       </div>

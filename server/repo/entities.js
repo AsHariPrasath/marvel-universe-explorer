@@ -7,7 +7,7 @@ const CARD_SELECT = `
          p.release_date, p.release_status, p.kind AS prod_kind, p.runtime_min, p.chrono_order, p.story_year,
          o.category AS obj_category, o.color AS obj_color,
          c.actor, c.status AS char_status,
-         m.url AS image_url, m.attribution AS image_attribution, m.is_illustration AS image_is_illustration
+         m.url AS image_url, m.attribution AS image_attribution, m.is_illustration AS image_is_illustration, m.kind AS image_kind
   FROM entities e
   LEFT JOIN productions p ON p.entity_id = e.id
   LEFT JOIN objects o ON o.entity_id = e.id
@@ -143,8 +143,11 @@ export function makeEntityRepo(db) {
       const refs = await nameMap([c.species_id, c.first_appearance_id, c.last_appearance_id, c.variant_of_id]);
       S.character = { ...c, species: refs[c.species_id] ?? null, first_appearance: refs[c.first_appearance_id] ?? null, last_appearance: refs[c.last_appearance_id] ?? null, variant_of: refs[c.variant_of_id] ?? null };
       S.journey = await db.all(
-        `SELECT a.*, e.name AS production_name, e.type AS production_type, e.continuity_id AS production_continuity, p.release_date, p.chrono_order, p.story_year, p.story_period AS production_period, p.kind
+        `SELECT a.*, e.name AS production_name, e.type AS production_type, e.continuity_id AS production_continuity, p.release_date, p.chrono_order, p.story_year, p.story_period AS production_period, p.kind,
+                pm.url AS poster_url, am.url AS photo_url
          FROM appearances a JOIN entities e ON e.id = a.production_id JOIN productions p ON p.entity_id = a.production_id
+         LEFT JOIN media_assets pm ON pm.entity_id = a.production_id AND pm.is_primary = 1 AND pm.is_illustration = 0 AND pm.link_status <> 'broken'
+         LEFT JOIN media_assets am ON am.id = 'tmdb-ap-' || a.id AND am.link_status <> 'broken'
          WHERE a.character_id = ? ORDER BY p.release_date`,
         [id]
       );
@@ -195,7 +198,11 @@ export function makeEntityRepo(db) {
       }
       S.chapters = await chaptersFor(prodId);
       S.cast = await db.all(
-        `SELECT a.*, e.name AS character_name, e.accent, e.continuity_id AS character_continuity FROM appearances a JOIN entities e ON e.id = a.character_id
+        `SELECT a.*, e.name AS character_name, e.accent, e.continuity_id AS character_continuity,
+                COALESCE(am.url, cm.url) AS photo_url, COALESCE(am.attribution, cm.attribution) AS photo_attribution
+         FROM appearances a JOIN entities e ON e.id = a.character_id
+         LEFT JOIN media_assets am ON am.id = 'tmdb-ap-' || a.id AND am.link_status <> 'broken'
+         LEFT JOIN media_assets cm ON cm.entity_id = a.character_id AND cm.is_primary = 1 AND cm.is_illustration = 0 AND cm.link_status <> 'broken'
          WHERE a.production_id = ? ORDER BY CASE a.appearance_type WHEN 'main' THEN 0 WHEN 'voice' THEN 1 WHEN 'variant' THEN 2 WHEN 'support' THEN 3 ELSE 4 END, e.name`,
         [prodId]
       );

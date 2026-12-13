@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, ExternalLink, RotateCcw, X, Clock, SlidersHorizo
 import { useApi } from '../lib/api.js';
 import { useContinuities, useTitle } from '../lib/hooks.js';
 import { Loading, ErrorState, PageHeader, Segmented } from '../components/ui.jsx';
+import { Thumb } from '../components/EntityCard.jsx';
 import { buildFlow, relatives, layoutFlow, yearOf, fmtRuntime, PRIORITY_LEVELS, DEFAULT_FILTERS } from '../lib/flow.js';
 
 const PRIORITY_COLOR = { essential: '#d93a2f', recommended: '#d97706', optional: '#94a3b8' };
@@ -41,10 +42,15 @@ const TitleNode = memo(function TitleNode({ data }) {
       title={t.name}
     >
       <Handle type="target" position={Position.Left} className="!size-1.5 !min-w-0 !border-0 !bg-transparent" />
-      <div className="text-[12px] font-medium leading-tight line-clamp-2 text-ink-100">{t.name}</div>
-      <div className="text-[10px] text-ink-500 mt-0.5">
-        {yearOf(t) ?? 'TBA'} · {t.type === 'series' ? 'Series' : 'Film'}
-        {upcoming && <span className="text-brand-soft"> · upcoming</span>}
+      <div className="flex items-center gap-2">
+        <Thumb src={t.image_is_illustration ? null : t.image_url} alt="" label={t.name} size="w92" className="w-7 h-[42px] !rounded" />
+        <div className="min-w-0">
+          <div className="text-[12px] font-medium leading-tight line-clamp-2 text-ink-100">{t.name}</div>
+          <div className="text-[10px] text-ink-500 mt-0.5">
+            {yearOf(t) ?? 'TBA'} · {t.type === 'series' ? 'Series' : 'Film'}
+            {upcoming && <span className="text-brand-soft"> · upcoming</span>}
+          </div>
+        </div>
       </div>
       <Handle type="source" position={Position.Right} className="!size-1.5 !min-w-0 !border-0 !bg-transparent" />
     </div>
@@ -90,6 +96,7 @@ function ChainList({ items, flow, onSelect, empty }) {
           <li key={x.id} className="text-sm">
             <div className="flex items-center gap-1.5 min-w-0">
               <span className="size-2 rounded-full shrink-0" style={{ background: PRIORITY_COLOR[x.edge?.priority] ?? '#94a3b8' }} title={x.edge?.priority} />
+              <Thumb src={flow.byId.get(x.id)?.image_is_illustration ? null : flow.byId.get(x.id)?.image_url} alt="" label={flow.byId.get(x.id)?.name} size="w92" className="w-6 h-9 !rounded" />
               <TitleButton t={flow.byId.get(x.id)} onSelect={onSelect} />
               <span className="text-[10px] uppercase tracking-wide shrink-0" style={{ color: PRIORITY_COLOR[x.edge?.priority] }}>
                 {x.edge?.priority}
@@ -170,7 +177,8 @@ function DetailPanel({ rel, flow, conts, onSelect, onClose }) {
   const c = conts.find((x) => x.id === t.continuity_id);
   return (
     <div className="card p-4 space-y-4">
-      <div className="flex items-start gap-2">
+      <div className="flex items-start gap-3">
+        <Thumb src={t.image_is_illustration ? null : t.image_url} alt={`Poster: ${t.name}`} label={t.name} className="w-16 h-24" />
         <div className="min-w-0 flex-1">
           <div className="text-[11px] uppercase tracking-wider" style={{ color: c?.color }}>{c?.short_name ?? t.continuity_id}</div>
           <h2 className="font-semibold text-lg leading-tight">{t.name}</h2>
@@ -345,7 +353,8 @@ function FlowList({ flow, conts, selectedId, rel, onSelect }) {
                       style={{ borderLeft: `4px solid ${c?.color ?? '#94a3b8'}` }}
                       aria-expanded={open}
                     >
-                      <div className="flex items-baseline gap-2">
+                      <div className="flex items-center gap-3">
+                        <Thumb src={t.image_is_illustration ? null : t.image_url} alt="" label={t.name} size="w92" className="w-9 h-[54px]" />
                         <span className="font-medium min-w-0 flex-1">{t.name}</span>
                         <span className="text-xs text-ink-500 shrink-0">
                           {yearOf(t) ?? 'TBA'} · {t.type === 'series' ? 'Series' : 'Film'}

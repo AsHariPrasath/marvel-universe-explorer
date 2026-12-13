@@ -217,6 +217,7 @@ export default function Detail() {
   const s = d.sections;
   const chapters = s.chapters?.length && (e.type === 'movie' || e.type === 'series') ? s.chapters : null;
   const isProd = e.type === 'movie' || e.type === 'series' || e.type === 'episode';
+  const hero = d.media.find((m) => m.is_primary && m.link_status !== 'broken' && !m.is_illustration);
   const tabs = [
     { id: 'overview', label: 'Quick view' },
     { id: 'beginner', label: 'Beginner' },
@@ -230,7 +231,11 @@ export default function Detail() {
   return (
     <article>
       <div className="grid md:grid-cols-[280px_1fr] gap-6 mb-6">
-        <EntityImage e={{ ...e, image_url: d.media.find((m) => m.is_primary && m.link_status !== 'broken' && !m.is_illustration)?.url, image_attribution: d.media.find((m) => m.is_primary)?.attribution }} className={`${e.type === 'movie' || e.type === 'series' ? 'aspect-[2/3] max-w-[180px] sm:max-w-[240px] md:max-w-[280px] shadow-lg' : 'aspect-[16/10] max-h-56 md:max-h-none md:aspect-[4/5]'} w-full rounded-2xl border border-black/[0.07]`} iconSize="size-14" />
+        <EntityImage
+          e={{ ...e, image_url: hero?.url, image_attribution: hero?.attribution, image_kind: hero?.kind, actor: s.character?.actor }}
+          className={`${e.type === 'movie' || e.type === 'series' ? 'aspect-[2/3] max-w-[180px] sm:max-w-[240px] md:max-w-[280px] shadow-lg' : hero?.kind === 'profile' ? 'aspect-[4/5] max-w-[200px] sm:max-w-[240px] md:max-w-[280px] shadow-lg' : 'aspect-[16/10] max-h-56 md:max-h-none md:aspect-[4/5]'} w-full rounded-2xl border border-black/[0.07]`}
+          iconSize="size-14"
+        />
         <div className="flex flex-col gap-3 min-w-0">
           <div className="text-xs uppercase tracking-[0.2em] text-brand-soft">
             <Link to={TYPE_META[e.type]?.path ?? '/'} className="hover:underline">

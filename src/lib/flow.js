@@ -143,7 +143,7 @@ export function relatives(id, flow) {
  * Chart layout: one lane (row) per universe, one column per release year.
  * Titles released in the same year and universe stack inside their cell.
  */
-export function layoutFlow(titles, continuities, { colW = 210, rowH = 64, laneGap = 46, labelW = 190 } = {}) {
+export function layoutFlow(titles, continuities, { colW = 210, rowH = 66, laneGap = 46, labelW = 190 } = {}) {
   const years = titles.map(yearOf).filter((y) => y != null);
   const maxYear = Math.max(...years);
   // Only years that have titles get a column, so gaps don't waste space.
@@ -167,7 +167,7 @@ export function layoutFlow(titles, continuities, { colW = 210, rowH = 64, laneGa
       const col = colOf.get(Number(key.split('|')[1]));
       list.forEach((t, i) => (pos[t.id] = { x: labelW + col * colW, y: y + i * rowH }));
     }
-    laneBoxes.push({ id: lane, y, height: rows * rowH - (rowH - 46) });
+    laneBoxes.push({ id: lane, y, height: rows * rowH - (rowH - 56) });
     y += rows * rowH + laneGap;
   }
   const yearCols = usedYears.map((yr, i) => ({ year: yr > maxYear ? 'TBA' : yr, x: labelW + i * colW }));

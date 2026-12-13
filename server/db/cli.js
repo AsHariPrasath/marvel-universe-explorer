@@ -62,13 +62,9 @@ try {
   } else if (cmd === 'media-export') {
     // Writes images added at runtime (TMDB sync, Admin) to content/media.json so the
     // GitHub Pages build, which starts from the seed, can include them.
-    const media = await db.all('SELECT * FROM media_assets ORDER BY entity_id, id');
-    const ids = [...new Set(media.map((m) => m.source_id).filter(Boolean))];
-    const sources = ids.length ? await db.all(`SELECT * FROM sources WHERE id IN (${ids.map(() => '?').join(',')}) ORDER BY id`, ids) : [];
-    const file = path.join(ROOT, 'content', 'media.json');
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify({ sources, media_assets: media }, null, 2) + '\n');
-    console.log(`Wrote ${media.length} images and ${sources.length} sources to ${path.relative(ROOT, file)}`);
+    const { exportMedia } = await import('./media.js');
+    const r = await exportMedia(db);
+    console.log(`Wrote ${r.images} images and ${r.sources} sources to ${r.file}`);
   } else if (cmd === 'backup') {
     if (db.dialect !== 'sqlite') throw new Error('backup is for SQLite; use pg_dump for PostgreSQL.');
     const file = path.join(ROOT, 'data', 'backups', `marvel-${Date.now()}.sqlite`);
